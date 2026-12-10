@@ -156,7 +156,7 @@ public enum SystemInspector {
             ))
         }
 
-        // 2b. APSD Plists & Push Identity / Keychain
+        // 2b. APSD Plists & Push Environment / Topics
         let apsdPaths = [
             "/private/var/mobile/Library/Preferences/com.apple.apsd.plist",
             "/private/var/root/Library/Preferences/com.apple.apsd.plist"
@@ -164,33 +164,57 @@ public enum SystemInspector {
         var foundPlistPath: String?
         var mergedKeys: [String] = []
         var hasPushEnvironment = false
+        var environmentNames: [String] = []
+        var hasCachedIP = false
+        var persistentTopicsCount = 0
 
         for path in apsdPaths {
             if let plist = readPlist(atPath: path) {
                 foundPlistPath = foundPlistPath ?? path
                 mergedKeys.append(contentsOf: plist.keys)
+
+                if let envs = plist["APSEnvironments"] as? [String: Any], !envs.isEmpty {
+                    hasPushEnvironment = true
+                    environmentNames.append(contentsOf: envs.keys)
+                }
+                if plist["APSCachedIP"] != nil {
+                    hasCachedIP = true
+                    hasPushEnvironment = true
+                }
+                if let topics = plist["APSPersistentTopics"] as? [Any] {
+                    persistentTopicsCount = max(persistentTopicsCount, topics.count)
+                    if !topics.isEmpty { hasPushEnvironment = true }
+                } else if let topicsDict = plist["APSPersistentTopics"] as? [String: Any] {
+                    persistentTopicsCount = max(persistentTopicsCount, topicsDict.count)
+                    if !topicsDict.isEmpty { hasPushEnvironment = true }
+                }
+
                 for key in plist.keys {
                     let lower = key.lowercased()
-                    if lower.contains("production") || lower.contains("token") || lower.contains("cert") || lower.contains("courier") {
+                    if lower.contains("production") || lower.contains("token") || lower.contains("cert") || lower.contains("courier") || lower.contains("apsenvironment") {
                         hasPushEnvironment = true
                     }
                 }
             }
         }
 
-        let keychainPath = "/private/var/Keychains/apsd.keychain"
-        let keychainSize = fileSize(atPath: keychainPath)
+        let unifiedKeychainSize = fileSize(atPath: "/private/var/Keychains/keychain-2.db")
 
         var evidence: [String: String] = [
             "plist_path": foundPlistPath ?? "Not found",
             "plist_keys_count": "\(Set(mergedKeys).count)",
-            "apsd_keychain_bytes": keychainSize != nil ? "\(keychainSize!)" : "Not found / unreadable"
+            "has_cached_ip": hasCachedIP ? "true" : "false",
+            "persistent_topics_count": "\(persistentTopicsCount)",
+            "system_keychain_bytes": unifiedKeychainSize != nil ? "\(unifiedKeychainSize!)" : "Not found / unreadable"
         ]
+        if !environmentNames.isEmpty {
+            evidence["aps_environments"] = Array(Set(environmentNames).sorted()).joined(separator: ", ")
+        }
         if !mergedKeys.isEmpty {
             evidence["sample_keys"] = Array(Set(mergedKeys).sorted().prefix(8)).joined(separator: ", ")
         }
 
-        if foundPlistPath == nil && keychainSize == nil {
+        if foundPlistPath == nil {
             let status: CheckStatus = device.isRunningAsRoot ? .fail : .rootRequired
             results.append(CheckResult(
                 id: "apsd.config",
@@ -201,7 +225,7 @@ public enum SystemInspector {
                 riskWeight: device.isRunningAsRoot ? 25 : 0,
                 evidence: evidence
             ))
-        } else if !hasPushEnvironment && (keychainSize ?? 0) == 0 {
+        } else if !hasPushEnvironment {
             results.append(CheckResult(
                 id: "apsd.config",
                 category: .apsd,
