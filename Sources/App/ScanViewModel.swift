@@ -33,22 +33,25 @@ final class ScanViewModel: ObservableObject {
         let helperPath = Bundle.main.bundlePath + "/TrollVerifyHelper"
         if FileManager.default.isExecutableFile(atPath: helperPath) {
             var exitCode: Int32 = -1
-            var spawnError: NSError?
-            if let data = RootSpawner.spawnRootHelper(
-                atPath: helperPath,
-                arguments: [],
-                exitCode: &exitCode,
-                error: &spawnError
-            ), exitCode == 0 {
-                let decoder = JSONDecoder()
-                decoder.dateDecodingStrategy = .iso8601
-                if let decoded = try? decoder.decode(DiagnosticReport.self, from: data) {
-                    return (decoded, nil)
+            do {
+                let data = try RootSpawner.spawnRootHelper(
+                    atPath: helperPath,
+                    arguments: [],
+                    exitCode: &exitCode
+                )
+                if exitCode == 0 {
+                    let decoder = JSONDecoder()
+                    decoder.dateDecodingStrategy = .iso8601
+                    if let decoded = try? decoder.decode(DiagnosticReport.self, from: data) {
+                        return (decoded, nil)
+                    }
                 }
+                let fallbackReport = SystemInspector.runFullScan()
+                return (fallbackReport, "Helper fallback (exitCode=\(exitCode))")
+            } catch {
+                let fallbackReport = SystemInspector.runFullScan()
+                return (fallbackReport, "Helper fallback (\(error.localizedDescription))")
             }
-            let fallbackReport = SystemInspector.runFullScan()
-            let errText = spawnError?.localizedDescription ?? "exitCode=\(exitCode)"
-            return (fallbackReport, "Helper fallback (\(errText))")
         }
 
         return (SystemInspector.runFullScan(), "In-process mode (no root helper bundled)")
