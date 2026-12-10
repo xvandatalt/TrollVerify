@@ -1,0 +1,107 @@
+/* TrollVerify - English (Primary) */
+
+"status.scanning" = "Inspecting activation, APSD, and iCloud subsystems...";
+"status.ready" = "Tap refresh to run a read-only device integrity scan.";
+
+"section.device_info" = "Device Information";
+"section.summary" = "Summary";
+"section.evidence" = "Technical Evidence";
+
+"label.model" = "Model";
+"label.ios_version" = "iOS Version";
+"label.serial" = "Serial";
+"label.privilege" = "Privilege";
+"label.risk_score" = "Risk Score";
+"label.status" = "Status";
+"label.risk_weight" = "Risk Weight";
+"label.no_evidence" = "No additional raw evidence recorded.";
+
+"badge.root_active" = "Root Helper: UID 0";
+"badge.root_inactive" = "Standard Mode (No Root)";
+
+"verdict.genuine.title" = "Likely Genuine / Clean Activation";
+"verdict.genuine.subtitle" = "No bypass or hidden iCloud indicators were detected in the inspected subsystems.";
+"verdict.suspicious.title" = "Suspicious — Review Required";
+"verdict.suspicious.subtitle" = "Some authentication or configuration anomalies were detected. Inspect warnings below.";
+"verdict.bypass.title" = "Bypass or Hidden iCloud Detected";
+"verdict.bypass.subtitle" = "Strong indicators of Activation Lock bypass or hidden iCloud suppression were found.";
+
+"category.activation_ticket" = "Activation Ticket & data_ark";
+"category.apsd" = "APSD & Apple Push Services";
+"category.fairplay" = "FairPlay & Baseband Auth";
+"category.hidden_icloud" = "Hidden iCloud & Find My";
+"category.system_integrity" = "System Integrity & Hosts";
+"category.mdm_setup" = "MDM & Setup Assistant";
+
+"check.root_required.summary" = "Requires TrollStore Root Helper (UID 0) to read protected system containers.";
+
+"check.activation_record.title" = "Activation Record";
+"check.activation_record.present" = "activation_record.plist found with AccountToken, Certificate, Signature, and FairPlay key.";
+"check.activation_record.missing" = "activation_record.plist is missing from system containers.";
+"check.activation_record.wildcard_detected" = "WildcardTicket detected — strong indicator of a factory or bypassed activation.";
+"check.activation_record.incomplete" = "activation_record.plist is missing required token, certificate, or signature fields.";
+"check.activation_record.no_fairplay" = "FairPlayKeyData is missing from activation_record.plist.";
+
+"check.activation_cert.title" = "Ticket Certificate & Signature";
+"check.activation_cert.valid" = "Apple certificate parsed and AccountToken cryptographic signature verified.";
+"check.activation_cert.invalid_format" = "AccountTokenCertificate could not be parsed as a valid X.509 certificate.";
+"check.activation_cert.non_apple" = "Certificate subject does not match an Apple Activation authority.";
+"check.activation_cert.sig_failed" = "AccountTokenSignature failed cryptographic verification against the certificate public key.";
+
+"check.hw_match.title" = "Hardware vs. Ticket Binding";
+"check.hw_match.matched" = "Hardware identifiers match the signed AccountToken payload.";
+"check.hw_match.mismatch" = "Hardware identifiers do NOT match the AccountToken — possible transplanted ticket or spoofed SN.";
+"check.hw_match.unavailable" = "Hardware binding fields were not present in AccountToken.";
+
+"check.data_ark.title" = "MobileActivation data_ark";
+"check.data_ark.activated" = "ActivationState is 'Activated'.";
+"check.data_ark.bypass_state" = "Non-standard ActivationState detected (Wildcard, Factory, or Unactivated).";
+"check.data_ark.unknown_state" = "ActivationState could not be verified as 'Activated'.";
+"check.data_ark.missing" = "data_ark.plist was not found.";
+
+"check.apsd_process.title" = "APSD Process";
+"check.apsd_process.running" = "Apple Push Service daemon (apsd) is running normally.";
+"check.apsd_process.not_running" = "apsd process was not detected — push/iCloud services may be broken or bypassed.";
+
+"check.apsd_config.title" = "APSD Push Configuration & Keychain";
+"check.apsd_config.valid" = "APSD preferences and/or push keychain are present with active configuration.";
+"check.apsd_config.incomplete" = "APSD preference file exists but lacks push environment/token metadata.";
+"check.apsd_config.missing" = "APSD preferences and keychain are missing — strong bypass indicator.";
+
+"check.fairplay.title" = "FairPlay IC-Info.sisv";
+"check.fairplay.valid" = "Valid non-empty IC-Info.sisv FairPlay validation file found.";
+"check.fairplay.stubbed" = "IC-Info.sisv is empty or stubbed — FairPlay/App Store auth may be bypassed.";
+"check.fairplay.missing" = "IC-Info.sisv was not found in standard FairPlay directories.";
+
+"check.commcenter.title" = "CommCenter Baseband Ticket";
+"check.commcenter.present" = "CommCenter device-specific ticket metadata found.";
+"check.commcenter.no_ticket" = "CommCenter plist found without explicit postponement ticket key (normal on Wi-Fi/iPad).";
+"check.commcenter.missing" = "CommCenter device-specific plist not found.";
+
+"check.hidden_icloud.title" = "Hidden iCloud / FMIP Consistency";
+"check.hidden_icloud.clean" = "No hidden iCloud or orphaned Find My account indicators found.";
+"check.hidden_icloud.consistent_signed_in" = "Active Apple ID in Accounts3.sqlite is consistent with Find My preferences.";
+"check.hidden_icloud.detected" = "Active Find My (FMIP) account found while no Apple ID is present in Accounts3.sqlite — strong Hidden iCloud indicator!";
+
+"check.hosts.title" = "/etc/hosts Apple Domain Blocks";
+"check.hosts.clean" = "No Apple activation, iCloud, or Find My domains are blocked in /etc/hosts.";
+"check.hosts.blocked_detected" = "One or more Apple activation/iCloud/FMI domains are redirected or blocked in /etc/hosts.";
+"check.hosts.unreadable" = "Unable to read /etc/hosts.";
+
+"check.daemons.title" = "Launchd Disabled Daemons";
+"check.daemons.clean" = "No critical activation, push, erase, or Find My daemons are disabled.";
+"check.daemons.tampered" = "Critical Apple daemons (e.g., mobileactivationd, apsd, findmydeviced, or obliteration) are disabled.";
+"check.daemons.unreadable" = "Launchd disabled.plist is not present or unreadable.";
+
+"check.tampering.title" = "Activation Binary Tampering Artifacts";
+"check.tampering.clean" = "No known mobileactivationd backup or bypass tweak files found.";
+"check.tampering.found" = "Known activation bypass or mobileactivationd tampering artifacts detected.";
+
+"check.mdm.title" = "MDM / Device Supervision";
+"check.mdm.none" = "Device is not enrolled in MDM or Cloud Configuration supervision.";
+"check.mdm.enrolled" = "MDM / Supervision configuration profile detected.";
+
+"check.setup.title" = "Setup Assistant (PurpleBuddy)";
+"check.setup.normal" = "Setup Assistant completed normally.";
+"check.setup.skipped_steps" = "SetupDone is true while SetupFinishedAllSteps is false — setup may have been skipped.";
+"check.setup.unreadable" = "com.apple.purplebuddy.plist could not be read.";

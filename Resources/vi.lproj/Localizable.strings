@@ -1,0 +1,107 @@
+/* TrollVerify - Vietnamese (Secondary / Tiếng Việt) */
+
+"status.scanning" = "Đang kiểm tra Activation Ticket, APSD và iCloud...";
+"status.ready" = "Nhấn làm mới để quét kiểm tra toàn vẹn thiết bị (chỉ đọc).";
+
+"section.device_info" = "Thông tin thiết bị";
+"section.summary" = "Tóm tắt";
+"section.evidence" = "Bằng chứng kỹ thuật";
+
+"label.model" = "Kiểu máy";
+"label.ios_version" = "Phiên bản iOS";
+"label.serial" = "Số sê-ri";
+"label.privilege" = "Quyền thực thi";
+"label.risk_score" = "Điểm rủi ro";
+"label.status" = "Trạng thái";
+"label.risk_weight" = "Trọng số rủi ro";
+"label.no_evidence" = "Không có dữ liệu thô bổ sung.";
+
+"badge.root_active" = "Root Helper: UID 0";
+"badge.root_inactive" = "Chế độ thường (Thiếu Root)";
+
+"verdict.genuine.title" = "Khả năng cao máy sạch / Quốc tế chuẩn";
+"verdict.genuine.subtitle" = "Không phát hiện dấu hiệu bypass hay ẩn iCloud trong các thành phần đã kiểm tra.";
+"verdict.suspicious.title" = "Đáng ngờ — Cần kiểm tra kỹ";
+"verdict.suspicious.subtitle" = "Phát hiện một số bất thường về xác thực hoặc cấu hình. Hãy xem cảnh báo bên dưới.";
+"verdict.bypass.title" = "Phát hiện dấu hiệu Bypass hoặc iCloud ẩn";
+"verdict.bypass.subtitle" = "Tìm thấy bằng chứng rõ ràng về bypass kích hoạt hoặc ẩn tài khoản iCloud/Find My.";
+
+"category.activation_ticket" = "Activation Ticket & data_ark";
+"category.apsd" = "APSD & Dịch vụ Push của Apple";
+"category.fairplay" = "FairPlay & Xác thực Baseband";
+"category.hidden_icloud" = "iCloud ẩn & Tìm iPhone (FMI)";
+"category.system_integrity" = "Toàn vẹn hệ thống & /etc/hosts";
+"category.mdm_setup" = "MDM & Trợ lý thiết lập";
+
+"check.root_required.summary" = "Cần TrollStore Root Helper (UID 0) để đọc thư mục hệ thống được bảo vệ.";
+
+"check.activation_record.title" = "Bản ghi kích hoạt (Activation Record)";
+"check.activation_record.present" = "Tìm thấy activation_record.plist đầy đủ AccountToken, chứng chỉ, chữ ký và FairPlay.";
+"check.activation_record.missing" = "Không tìm thấy activation_record.plist trong container hệ thống.";
+"check.activation_record.wildcard_detected" = "Phát hiện WildcardTicket — dấu hiệu mạnh của máy kích hoạt lậu hoặc bypass.";
+"check.activation_record.incomplete" = "activation_record.plist thiếu token, chứng chỉ hoặc chữ ký bắt buộc.";
+"check.activation_record.no_fairplay" = "Thiếu FairPlayKeyData trong activation_record.plist.";
+
+"check.activation_cert.title" = "Chứng chỉ & Chữ ký Ticket";
+"check.activation_cert.valid" = "Chứng chỉ Apple hợp lệ và chữ ký mã hóa của AccountToken đã được xác minh.";
+"check.activation_cert.invalid_format" = "Không thể phân tích AccountTokenCertificate thành chứng chỉ X.509 hợp lệ.";
+"check.activation_cert.non_apple" = "Chủ thể chứng chỉ không khớp với cơ quan cấp phát Apple Activation.";
+"check.activation_cert.sig_failed" = "Xác minh chữ ký AccountTokenSignature thất bại với khóa công khai của chứng chỉ.";
+
+"check.hw_match.title" = "Đối chiếu phần cứng & Ticket";
+"check.hw_match.matched" = "Thông số phần cứng khớp hoàn toàn với AccountToken đã ký.";
+"check.hw_match.mismatch" = "Thông số phần cứng KHÔNG khớp AccountToken — nghi vấn ghép ticket hoặc đổi SN.";
+"check.hw_match.unavailable" = "Không đọc được trường phần cứng trong AccountToken.";
+
+"check.data_ark.title" = "Trạng thái MobileActivation data_ark";
+"check.data_ark.activated" = "ActivationState là 'Activated'.";
+"check.data_ark.bypass_state" = "Phát hiện ActivationState bất thường (Wildcard, Factory hoặc Unactivated).";
+"check.data_ark.unknown_state" = "Không xác nhận được ActivationState là 'Activated'.";
+"check.data_ark.missing" = "Không tìm thấy data_ark.plist.";
+
+"check.apsd_process.title" = "Tiến trình APSD";
+"check.apsd_process.running" = "Tiến trình Apple Push Service (apsd) đang chạy bình thường.";
+"check.apsd_process.not_running" = "Không thấy tiến trình apsd — thông báo đẩy/iCloud có thể bị lỗi hoặc bị bypass.";
+
+"check.apsd_config.title" = "Cấu hình Push & Keychain APSD";
+"check.apsd_config.valid" = "Tệp cấu hình APSD và/hoặc keychain push tồn tại và hợp lệ.";
+"check.apsd_config.incomplete" = "Có tệp cấu hình APSD nhưng thiếu thông tin môi trường/token push.";
+"check.apsd_config.missing" = "Thiếu cả cấu hình APSD lẫn apsd.keychain — dấu hiệu mạnh của máy bypass.";
+
+"check.fairplay.title" = "FairPlay IC-Info.sisv";
+"check.fairplay.valid" = "Tìm thấy tệp xác thực FairPlay IC-Info.sisv hợp lệ.";
+"check.fairplay.stubbed" = "IC-Info.sisv bị rỗng hoặc giả mạo — xác thực FairPlay/App Store có vấn đề.";
+"check.fairplay.missing" = "Không tìm thấy IC-Info.sisv ở các đường dẫn FairPlay chuẩn.";
+
+"check.commcenter.title" = "Ticket Baseband CommCenter";
+"check.commcenter.present" = "Tìm thấy thông tin ticket trong cấu hình CommCenter.";
+"check.commcenter.no_ticket" = "Có tệp CommCenter nhưng không có khóa postponement ticket (bình thường trên iPad Wi-Fi).";
+"check.commcenter.missing" = "Không tìm thấy tệp cấu hình CommCenter.";
+
+"check.hidden_icloud.title" = "Kiểm tra iCloud ẩn / Find My (FMIP)";
+"check.hidden_icloud.clean" = "Không phát hiện dấu hiệu iCloud ẩn hay tài khoản Find My mồ côi.";
+"check.hidden_icloud.consistent_signed_in" = "Tài khoản Apple ID trong Accounts3.sqlite khớp với cấu hình Find My.";
+"check.hidden_icloud.detected" = "Phát hiện tài khoản Find My (FMIP) còn hoạt động dù Accounts3.sqlite trống — dấu hiệu mạnh của máy iCloud ẩn!";
+
+"check.hosts.title" = "Chặn tên miền Apple trong /etc/hosts";
+"check.hosts.clean" = "Không có tên miền kích hoạt, iCloud hoặc Find My nào bị chặn trong /etc/hosts.";
+"check.hosts.blocked_detected" = "Phát hiện tên miền Apple (activation/iCloud/FMI) bị chuyển hướng hoặc chặn trong /etc/hosts.";
+"check.hosts.unreadable" = "Không thể đọc tệp /etc/hosts.";
+
+"check.daemons.title" = "Daemon bị vô hiệu hóa (launchd)";
+"check.daemons.clean" = "Không có daemon quan trọng nào (kích hoạt, push, xóa máy, Find My) bị tắt.";
+"check.daemons.tampered" = "Phát hiện daemon quan trọng bị vô hiệu hóa (mobileactivationd, apsd, findmydeviced hoặc obliteration).";
+"check.daemons.unreadable" = "Không có hoặc không đọc được disabled.plist.";
+
+"check.tampering.title" = "Dấu vết can thiệp binary kích hoạt";
+"check.tampering.clean" = "Không phát hiện tệp sao lưu mobileactivationd hoặc tweak bypass phổ biến.";
+"check.tampering.found" = "Phát hiện tệp dấu vết can thiệp mobileactivationd hoặc công cụ bypass.";
+
+"check.mdm.title" = "MDM / Quản lý từ xa";
+"check.mdm.none" = "Thiết bị không bị quản lý MDM hoặc giám sát Cloud Configuration.";
+"check.mdm.enrolled" = "Phát hiện cấu hình MDM / Supervision trên thiết bị.";
+
+"check.setup.title" = "Trợ lý thiết lập (PurpleBuddy)";
+"check.setup.normal" = "Trợ lý thiết lập ban đầu hoàn tất bình thường.";
+"check.setup.skipped_steps" = "SetupDone là true nhưng SetupFinishedAllSteps là false — có thể đã bị bỏ qua màn hình kích hoạt.";
+"check.setup.unreadable" = "Không đọc được tệp com.apple.purplebuddy.plist.";

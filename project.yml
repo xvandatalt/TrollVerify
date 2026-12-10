@@ -1,0 +1,84 @@
+name: TrollVerify
+options:
+  bundleIdPrefix: com.trollverify
+  deploymentTarget:
+    iOS: "14.0"
+  xcodeVersion: "16.0"
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_BITCODE: NO
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  TrollVerify:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/App
+      - path: Sources/Shared
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.trollverify.app
+        INFOPLIST_FILE: Resources/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/App/TrollVerify-Bridging-Header.h
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - sdk: Security.framework
+      - sdk: libsqlite3.tbd
+
+  TrollVerifyHelper:
+    type: tool
+    platform: iOS
+    sources:
+      - path: Sources/Helper
+      - path: Sources/Shared
+    settings:
+      base:
+        PRODUCT_NAME: TrollVerifyHelper
+        PRODUCT_BUNDLE_IDENTIFIER: com.trollverify.helper
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Helper/TrollVerifyHelper-Bridging-Header.h
+        SUPPORTED_PLATFORMS: iphoneos
+    dependencies:
+      - sdk: Security.framework
+      - sdk: Foundation.framework
+      - sdk: libsqlite3.tbd
+
+  TrollVerifyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/TrollVerifyTests
+    dependencies:
+      - target: TrollVerify
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.trollverify.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TrollVerify.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TrollVerify"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  TrollVerify:
+    build:
+      targets:
+        TrollVerify: all
+        TrollVerifyTests: [test]
+    test:
+      targets:
+        - TrollVerifyTests
+  TrollVerifyHelper:
+    build:
+      targets:
+        TrollVerifyHelper: all
