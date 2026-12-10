@@ -26,13 +26,19 @@ public enum SystemInspector {
         let icloudSnapshot = loadHiddenICloudSnapshot()
         checks.append(contentsOf: HiddenICloudAnalyzer.analyzeICloudState(icloudSnapshot))
 
-        // 5. System Integrity (/etc/hosts, disabled.plist, tampering artifacts)
+        // 5. System Integrity (/etc/hosts, disabled.plist, tampering artifacts, fake reset & OTA blocks)
         let hostsContent = try? String(contentsOfFile: "/etc/hosts", encoding: .utf8)
         checks.append(HiddenICloudAnalyzer.analyzeHostsFile(hostsContent))
 
         let disabledMap = loadDisabledDaemonsMap()
         checks.append(HiddenICloudAnalyzer.analyzeDisabledDaemons(disabledMap))
         checks.append(inspectTamperingArtifacts())
+
+        let factoryResetSnapshot = loadFactoryResetSnapshot(disabledMap: disabledMap)
+        checks.append(ResetAndOTAAnalyzer.analyzeFactoryReset(factoryResetSnapshot))
+
+        let otaSnapshot = loadOTABlockSnapshot(disabledMap: disabledMap, hostsContent: hostsContent)
+        checks.append(contentsOf: ResetAndOTAAnalyzer.analyzeOTABlocking(otaSnapshot))
 
         // 6. MDM / Supervision & Setup Assistant (purplebuddy)
         checks.append(inspectMDMAndSupervision())
@@ -428,6 +434,118 @@ public enum SystemInspector {
             status: .pass,
             riskWeight: 0,
             evidence: ["checked_signatures": "\(suspiciousPaths.count)"]
+        )
+    }
+
+    // MARK: - 5b. Factory Reset (Fake Reset) & OTA Blocking
+
+    private static func loadFactoryResetSnapshot(disabledMap: [String: Bool]?) -> FactoryResetSnapshot {
+        let obliterationDisabled = disabledMap?["com.apple.mobile.obliteration"] == true
+
+        // Check EffectiveUserSettings.plist / UserSettings.plist for allowEraseContentAndSettings = false
+        let settingsPaths = [
+            "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/EffectiveUserSettings.plist",
+            "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/UserSettings.plist",
+            "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/PublicInfo/EffectiveUserSettings.plist"
+        ]
+        var eraseRestricted = false
+        for path in settingsPaths {
+            if let plist = readPlist(atPath: path),
+               let restrictedBool = plist["restrictedBool"] as? [String: Any],
+               let eraseDict = restrictedBool["allowEraseContentAndSettings"] as? [String: Any],
+               let value = eraseDict["value"] as? Bool,
+               value == false {
+                eraseRestricted = true
+                break
+            }
+        }
+
+        let fm = FileManager.default
+        let tamperedPaths = [
+            "/usr/libexec/mobile_obliterator.bak",
+            "/usr/libexec/mobile_obliterator.orig",
+            "/usr/libexec/mobile_obliterator_orig"
+        ].filter { fm.fileExists(atPath: $0) }
+
+        let tweakDirs = [
+            "/Library/MobileSubstrate/DynamicLibraries",
+            "/var/jb/Library/MobileSubstrate/DynamicLibraries"
+        ]
+        let fakeResetKeywords = ["fakereset", "noreset", "eraseblock", "blockerase", "resetblocker", "noerase"]
+        var fakeResetArtifacts: [String] = []
+        for dir in tweakDirs {
+            if let files = try? fm.contentsOfDirectory(atPath: dir) {
+                for file in files {
+                    let lower = file.lowercased()
+                    if fakeResetKeywords.contains(where: { lower.contains($0) }) {
+                        fakeResetArtifacts.append("\(dir)/\(file)")
+                    }
+                }
+            }
+        }
+
+        return FactoryResetSnapshot(
+            obliterationDaemonDisabled: obliterationDisabled,
+            eraseRestrictedInSettings: eraseRestricted,
+            obliteratorTamperedPaths: tamperedPaths,
+            fakeResetArtifacts: fakeResetArtifacts
+        )
+    }
+
+    private static func loadOTABlockSnapshot(
+        disabledMap: [String: Bool]?,
+        hostsContent: String?
+    ) -> OTABlockSnapshot {
+        let disabledOTADaemons = ResetAndOTAAnalyzer.otaDaemons.filter { disabledMap?[$0] == true }
+        let hostsBlockedOTA = ResetAndOTAAnalyzer.extractBlockedOTADomains(from: hostsContent)
+
+        // Check MobileAsset.plist for redirected/loopback SoftwareUpdate URLs
+        var redirectedURLs: [String] = []
+        let mobileAssetPaths = [
+            "/private/var/mobile/Library/Preferences/com.apple.MobileAsset.plist",
+            "/private/var/root/Library/Preferences/com.apple.MobileAsset.plist"
+        ]
+        for path in mobileAssetPaths {
+            if let plist = readPlist(atPath: path) {
+                for (key, value) in plist where key.localizedCaseInsensitiveContains("SoftwareUpdate") || key.localizedCaseInsensitiveContains("MobileAssetServerURL") {
+                    if let urlStr = value as? String {
+                        let lower = urlStr.lowercased()
+                        if lower.contains("127.0.0.1") || lower.contains("0.0.0.0") || lower.contains("localhost") || (!lower.contains("apple.com") && !lower.isEmpty) {
+                            redirectedURLs.append("\(key)=\(urlStr)")
+                        }
+                    }
+                }
+            }
+        }
+
+        let otaDirImmutable = SystemBridge.isImmutableFlagSet(atPath: "/private/var/MobileSoftwareUpdate")?.boolValue ?? false
+
+        // Scan ConfigurationProfiles directory for tvOS / Beta OTA-blocking profiles (e.g., tvOS 26 Beta Profile)
+        var matchedProfiles: [OTAProfileMatch] = []
+        let profileDirs = [
+            "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles",
+            "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/Payload"
+        ]
+        let fm = FileManager.default
+        for dir in profileDirs {
+            guard let files = try? fm.contentsOfDirectory(atPath: dir) else { continue }
+            for file in files where file.hasSuffix(".stub") || file.hasSuffix(".plist") {
+                let fullPath = (dir as NSString).appendingPathComponent(file)
+                if let plist = readPlist(atPath: fullPath),
+                   let match = ResetAndOTAAnalyzer.matchOTAProfile(plist: plist, sourceFile: file) {
+                    if !matchedProfiles.contains(match) {
+                        matchedProfiles.append(match)
+                    }
+                }
+            }
+        }
+
+        return OTABlockSnapshot(
+            disabledOTADaemons: disabledOTADaemons,
+            hostsBlockedOTADomains: hostsBlockedOTA,
+            mobileAssetRedirectedURLs: redirectedURLs,
+            otaDirectoryImmutable: otaDirImmutable,
+            detectedOTAProfiles: matchedProfiles
         )
     }
 

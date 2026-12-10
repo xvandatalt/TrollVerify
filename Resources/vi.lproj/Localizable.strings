@@ -105,3 +105,15 @@
 "check.setup.normal" = "Trợ lý thiết lập ban đầu hoàn tất bình thường.";
 "check.setup.skipped_steps" = "SetupDone là true nhưng SetupFinishedAllSteps là false — có thể đã bị bỏ qua màn hình kích hoạt.";
 "check.setup.unreadable" = "Không đọc được tệp com.apple.purplebuddy.plist.";
+
+"check.factory_reset.title" = "Chặn Đặt lại (Factory Reset / Fake Reset)";
+"check.factory_reset.clean" = "Không phát hiện chặn đặt lại gốc, tắt obliteration hay can thiệp fake reset.";
+"check.factory_reset.blocked" = "Phát hiện chặn hoặc giả lập đặt lại (tắt daemon obliteration, hạn chế xóa máy hoặc tweak fake reset) — dấu hiệu rất mạnh của máy bypass / iCloud ẩn!";
+
+"check.ota_deep.title" = "Chặn OTA tầng sâu / Daemon";
+"check.ota_deep.clean" = "Không phát hiện chặn cập nhật OTA ở tầng daemon, /etc/hosts hay MobileAsset.";
+"check.ota_deep.blocked" = "Phát hiện chặn cập nhật OTA ở tầng sâu (tắt daemon OTA, chặn hosts hoặc đổi URL MobileAsset — thường gặp trên máy bypass/iCloud ẩn).";
+
+"check.ota_profile.title" = "Cấu hình chặn OTA (vd: tvOS Beta)";
+"check.ota_profile.none" = "Không cài đặt cấu hình (profile) chặn OTA như tvOS Beta.";
+"check.ota_profile.detected" = "Phát hiện cấu hình chặn OTA (vd: tvOS 26 Beta). Chỉ mang tính tham khảo (+0 điểm rủi ro): người dùng máy sạch cũng thường cài để tránh tự cập nhật iOS mới.";

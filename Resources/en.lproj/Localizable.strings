@@ -105,3 +105,15 @@
 "check.setup.normal" = "Setup Assistant completed normally.";
 "check.setup.skipped_steps" = "SetupDone is true while SetupFinishedAllSteps is false — setup may have been skipped.";
 "check.setup.unreadable" = "com.apple.purplebuddy.plist could not be read.";
+
+"check.factory_reset.title" = "Factory Reset / Fake Reset Block";
+"check.factory_reset.clean" = "No factory reset block, obliteration disable, or fake-reset tampering detected.";
+"check.factory_reset.blocked" = "Factory reset is blocked or faked (obliteration daemon disabled, erase restricted, or fake-reset tweak) — strong bypass / hidden iCloud indicator!";
+
+"check.ota_deep.title" = "Deep / Daemon-Level OTA Block";
+"check.ota_deep.clean" = "No daemon-level, hosts, or MobileAsset OTA update blocks detected.";
+"check.ota_deep.blocked" = "Deep OTA update blocking detected at daemon, /etc/hosts, or MobileAsset level (common on bypassed/hidden-iCloud devices).";
+
+"check.ota_profile.title" = "OTA Block Profile (e.g. tvOS Beta)";
+"check.ota_profile.none" = "No tvOS or Beta OTA-blocking configuration profile installed.";
+"check.ota_profile.detected" = "OTA-blocking profile detected (e.g., tvOS 26 Beta). Informational only (+0 risk): clean users often install this to prevent unwanted iOS updates.";

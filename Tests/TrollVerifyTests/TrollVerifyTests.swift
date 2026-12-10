@@ -119,4 +119,55 @@ final class TrollVerifyTests: XCTestCase {
         XCTAssertEqual(verdict, .bypassOrHiddenICloud)
         XCTAssertEqual(score, 100)
     }
+
+    func testFactoryResetBlockAndOTADistinction() {
+        // 1. Fake Reset / Factory Reset blocked -> .fail (+35)
+        let resetBlocked = ResetAndOTAAnalyzer.analyzeFactoryReset(FactoryResetSnapshot(
+            obliterationDaemonDisabled: true,
+            eraseRestrictedInSettings: true,
+            obliteratorTamperedPaths: [],
+            fakeResetArtifacts: ["/var/jb/Library/MobileSubstrate/DynamicLibraries/FakeReset.dylib"]
+        ))
+        XCTAssertEqual(resetBlocked.status, .fail)
+        XCTAssertEqual(resetBlocked.riskWeight, 35)
+
+        // 2. Profile-only OTA block (e.g., tvOS 26 Beta Profile) on a clean device -> .info (+0 risk!)
+        let profileMatch = ResetAndOTAAnalyzer.matchOTAProfile(
+            plist: [
+                "PayloadDisplayName": "tvOS 26 Beta Software Profile",
+                "PayloadIdentifier": "com.apple.tvosbeta.profile"
+            ],
+            sourceFile: "tvos26.stub"
+        )
+        XCTAssertNotNil(profileMatch)
+
+        let profileOnlyChecks = ResetAndOTAAnalyzer.analyzeOTABlocking(OTABlockSnapshot(
+            disabledOTADaemons: [],
+            hostsBlockedOTADomains: [],
+            mobileAssetRedirectedURLs: [],
+            otaDirectoryImmutable: false,
+            detectedOTAProfiles: profileMatch.map { [$0] } ?? []
+        ))
+        let deepCheck = profileOnlyChecks.first(where: { $0.id == "integrity.ota_deep" })
+        let profileCheck = profileOnlyChecks.first(where: { $0.id == "mdm.ota_profile" })
+        XCTAssertEqual(deepCheck?.status, .pass)
+        XCTAssertEqual(profileCheck?.status, .info)
+        XCTAssertEqual(profileCheck?.riskWeight, 0)
+
+        let (cleanScore, cleanVerdict) = RiskScorer.evaluate(checks: profileOnlyChecks)
+        XCTAssertEqual(cleanScore, 0)
+        XCTAssertEqual(cleanVerdict, .genuine)
+
+        // 3. Deep / Daemon-level OTA block -> .warning (+20 risk)
+        let deepChecks = ResetAndOTAAnalyzer.analyzeOTABlocking(OTABlockSnapshot(
+            disabledOTADaemons: ["com.apple.mobile.softwareupdated"],
+            hostsBlockedOTADomains: ["mesu.apple.com -> 0.0.0.0"],
+            mobileAssetRedirectedURLs: ["MobileAssetServerURL-com.apple.MobileAsset.SoftwareUpdate=http://127.0.0.1"],
+            otaDirectoryImmutable: false,
+            detectedOTAProfiles: []
+        ))
+        let deepFail = deepChecks.first(where: { $0.id == "integrity.ota_deep" })
+        XCTAssertEqual(deepFail?.status, .warning)
+        XCTAssertEqual(deepFail?.riskWeight, 20)
+    }
 }

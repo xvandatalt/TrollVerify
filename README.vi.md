@@ -24,9 +24,11 @@ TrollVerify đi kèm một tiến trình trợ lý quyền Root (`TrollVerifyHel
 4. **Phát hiện iCloud ẩn & Find My (`FMIP`)**
    - Đọc `Accounts3.sqlite` (chế độ chỉ đọc) và đối chiếu với `com.apple.icloud.findmydeviced.FMIPAccounts.plist`.
    - Cảnh báo ngay nếu có tài khoản `FMIPAccount` đang hoạt động nhưng không có tài khoản Apple ID tương ứng trong `Accounts3.sqlite`.
-5. **Toàn vẹn hệ thống, `/etc/hosts` & Daemon bị tắt**
+5. **Toàn vẹn hệ thống, `/etc/hosts`, Chặn Đặt lại (Fake Reset) & Chặn OTA**
    - Quét `/etc/hosts` để tìm các dòng chặn hoặc chuyển hướng tên miền Apple (`albert.apple.com`, `fmipmobile.icloud.com`, `setup.icloud.com`, `gdmf.apple.com`...).
    - Kiểm tra `disabled.plist` của `launchd` để phát hiện việc vô hiệu hóa các daemon quan trọng (`com.apple.mobileactivationd`, `com.apple.apsd`, `com.apple.icloud.findmydeviced`, `com.apple.mobile.obliteration`, `com.apple.accountsd`...).
+   - Phát hiện **chặn Đặt lại (Factory Reset / Fake Reset)**: vô hiệu hóa `com.apple.mobile.obliteration`, khóa `allowEraseContentAndSettings = false` trong `EffectiveUserSettings.plist`, can thiệp `mobile_obliterator` hoặc cài tweak fake reset.
+   - Phân biệt rõ **chặn OTA tầng sâu / daemon** (tắt `softwareupdated`/`softwareupdateservicesd`, chặn domain OTA trong `/etc/hosts`, đổi URL `MobileAsset`, khóa bất biến `/var/MobileSoftwareUpdate` — cảnh báo rủi ro) với **cấu hình (profile) chặn OTA như tvOS 26 Beta Profile** (chỉ hiển thị thông tin tham khảo với **+0 điểm rủi ro**, vì rất nhiều người dùng máy sạch / TrollStore chủ động cài profile để giữ phiên bản iOS).
    - Kiểm tra dấu vết sao lưu/can thiệp tệp `mobileactivationd`.
 6. **MDM / Supervision & Trợ lý thiết lập**
    - Phát hiện cấu hình quản lý MDM / Supervision (`CloudConfigurationDetails.plist`).

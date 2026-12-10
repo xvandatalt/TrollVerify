@@ -26,9 +26,23 @@ jobs:
           xcodebuild -version
           uname -m
 
-      - name: Install XcodeGen and ldid
+      - name: Install XcodeGen and ldid (prebuilt binaries)
         run: |
-          brew install xcodegen ldid
+          set -euo pipefail
+          # Download prebuilt universal XcodeGen release
+          curl -fSL -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip"
+          unzip -q xcodegen.zip -d /tmp/xcodegen_pkg
+          sudo mkdir -p /usr/local/bin /usr/local/share
+          sudo cp /tmp/xcodegen_pkg/xcodegen/bin/xcodegen /usr/local/bin/xcodegen
+          sudo cp -R /tmp/xcodegen_pkg/xcodegen/share/xcodegen /usr/local/share/xcodegen
+          sudo chmod +x /usr/local/bin/xcodegen
+          rm -rf xcodegen.zip /tmp/xcodegen_pkg
+          xcodegen --version
+
+          # Download prebuilt Procursus ldid for macOS x86_64
+          sudo curl -fSL -o /usr/local/bin/ldid "https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macosx_x86_64"
+          sudo chmod +x /usr/local/bin/ldid
+          ldid -h | head -n 3 || true
 
       - name: Generate Xcode project
         run: |

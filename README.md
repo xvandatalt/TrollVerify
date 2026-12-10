@@ -28,9 +28,11 @@ TrollVerify uses a bundled TrollStore Root Helper (`TrollVerifyHelper`, spawned 
 4. **Hidden iCloud & Find My iPhone (`FMIP`)**
    - Opens `/private/var/mobile/Library/Accounts/Accounts3.sqlite` in **read-only** mode and compares active Apple ID records against `com.apple.icloud.findmydeviced.FMIPAccounts.plist`.
    - Flags the classic **Hidden iCloud** state where an active `FMIPAccount` exists despite no signed-in Apple ID in Settings.
-5. **System Integrity, `/etc/hosts` & Disabled Daemons**
+5. **System Integrity, `/etc/hosts`, Factory Reset (Fake Reset) & OTA Blocks**
    - Scans `/etc/hosts` for blocked or redirected Apple activation, iCloud, FMI, or OTA domains (`albert.apple.com`, `fmipmobile.icloud.com`, `setup.icloud.com`, `gdmf.apple.com`, etc.).
    - Inspects `launchd`'s `disabled.plist` for disabled critical daemons (`com.apple.mobileactivationd`, `com.apple.apsd`, `com.apple.icloud.findmydeviced`, `com.apple.mobile.obliteration`, `com.apple.accountsd`).
+   - Detects **Factory Reset / Fake Reset blocking**: `com.apple.mobile.obliteration` disabled, `allowEraseContentAndSettings = false` in `EffectiveUserSettings.plist`, `mobile_obliterator` tampering, or fake-reset tweaks.
+   - Distinguishes **Deep / Daemon-level OTA blocking** (disabled `softwareupdated`/`softwareupdateservicesd`, `/etc/hosts` OTA blocks, redirected `MobileAsset` URLs, or immutable `/var/MobileSoftwareUpdate` — flagged as a warning) from **Profile-based OTA blocking** (e.g., **tvOS 26 Beta Profile** — reported as **Informational / +0 risk**, since clean iPhone & TrollStore users commonly install tvOS profiles to prevent unwanted iOS updates).
    - Checks for known `mobileactivationd` backup/tampering artifacts.
 6. **MDM / Supervision & Setup Assistant**
    - Inspects `CloudConfigurationDetails.plist` for MDM / Supervision profiles.
@@ -75,7 +77,7 @@ TrollVerify is an **offline, read-only forensic/diagnostic utility** intended fo
 2. **APSD (Apple Push Service)**: Kiểm tra tiến trình `apsd`, `com.apple.apsd.plist` và `apsd.keychain`.
 3. **FairPlay & CommCenter**: Kiểm tra `IC-Info.sisv` và cấu hình ticket baseband.
 4. **iCloud ẩn & Find My (`FMIP`)**: Đối chiếu `Accounts3.sqlite` với `com.apple.icloud.findmydeviced.FMIPAccounts.plist` để phát hiện tài khoản Find My còn ẩn dù Cài đặt trống.
-5. **Toàn vẹn hệ thống**: Kiểm tra chặn tên miền Apple trong `/etc/hosts` và các daemon bị tắt trong `disabled.plist` (`mobileactivationd`, `apsd`, `findmydeviced`, `obliteration`...).
+5. **Toàn vẹn hệ thống, chặn Reset (Fake Reset) & chặn OTA**: Kiểm tra chặn tên miền Apple trong `/etc/hosts`, daemon bị tắt (`mobileactivationd`, `apsd`, `findmydeviced`, `obliteration`...), chặn đặt lại gốc (`allowEraseContentAndSettings = false` / fake reset), và phân biệt **chặn OTA tầng sâu/daemon** (cảnh báo) với **profile chặn OTA như tvOS 26 Beta** (chỉ tham khảo, +0 điểm rủi ro vì máy sạch cũng hay dùng).
 6. **MDM & Setup Assistant**: Kiểm tra hồ sơ MDM/Supervision và trạng thái bỏ qua màn hình kích hoạt (`purplebuddy`).
 
 👉 Xem hướng dẫn chi tiết bằng tiếng Việt tại [README.vi.md](README.vi.md).
